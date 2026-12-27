@@ -1,14 +1,17 @@
-# OrcaSlicer Bridge & Pressure Advance Calibration (Adaptive Bed Mesh Compatible)
+# OrcaSlicer Bridge Adaptive Pressure Advance Calibration (Adaptive Bed Mesh Compatible)
 
-A parametric bridge calibration test and native **OrcaSlicer 2.5+** slicing pipeline plugin for **Klipper**.
+A parametric bridge calibration test and native **OrcaSlicer 2.5+** slicing pipeline plugin for **Klipper**, designed specifically to calibrate OrcaSlicer's **Adaptive Pressure Advance for bridges**.
 
 ### Why this test?
-Standard flat Pressure Advance tests in OrcaSlicer (*Lines* or *Pattern*) are injected directly as raw G-code during slicing. Because they are not real 3D mesh objects, **Adaptive Bed Mesh** (`EXCLUDE_OBJECT` / Klipper adaptive mesh) often fails to detect their bounding box properly.
+OrcaSlicer introduced **Adaptive Pressure Advance (PA) for bridges**, allowing different PA values specifically during bridging moves. However, there is currently no built-in calibration pattern in OrcaSlicer to quickly dial in this setting.
 
-This project solves that issue by using:
-1. A **single-layer continuous base footprint** that guarantees accurate Adaptive Bed Mesh probing.
-2. **Z-stepped bridge spans** (`+0.20 mm` per bridge) resting on top of support pillars for realistic anchoring.
-3. A **native OrcaSlicer Python plugin** that automatically injects `SET_PRESSURE_ADVANCE` commands at each bridge's exact Z height.
+Additionally, standard flat Pressure Advance tests in OrcaSlicer (*Lines* or *Pattern*) are injected directly as raw G-code during slicing. Because they are not real 3D mesh objects, **Adaptive Bed Mesh** (`EXCLUDE_OBJECT` / Klipper adaptive mesh) often fails to detect their bounding box properly.
+
+This project solves both issues by using:
+1. **Dedicated Bridge PA Calibration:** Isolates bridging behavior across a range of Pressure Advance values so you can find the cleanest, sag-free bridge setting.
+2. **Adaptive Bed Mesh Compatibility:** A **single-layer continuous base footprint** (`54 × 19 mm`) that guarantees accurate Adaptive Bed Mesh probing.
+3. **Realistic Anchoring:** **Z-stepped bridge spans** (`+0.20 mm` per bridge) resting on top of sturdy `5 × 6 mm` support pillars.
+4. **Automated G-code Injection:** A **native OrcaSlicer Python plugin** that automatically injects `SET_PRESSURE_ADVANCE` commands at each bridge's exact Z height.
 
 ---
 
@@ -17,7 +20,7 @@ This project solves that issue by using:
 | File | Purpose |
 | :--- | :--- |
 | **`bridge_pa_pipeline_plugin.py`** | Native OrcaSlicer 2.5+ plugin that injects Klipper PA commands per Z layer. |
-| **`bridge_test_prototype.3mf`** | Ready-to-slice 3MF model (6 bridges, 10 mm span, 2.4 mm width, 0 walls configured). |
+| **`bridge_test_prototype.3mf`** | Ready-to-slice 3MF model (6 bridges, 7 mm span, 5.0 mm width, 5 × 6 mm pillars). |
 | **`bridge_test_prototype.f3d`** | Native Autodesk Fusion 360 parametric source file (recommended for easy customization). |
 | **`BridgeTestF3D.py`** | Fusion 360 Python script to procedurally generate the stepped bridge model from scratch. |
 | **`bridge_parameters.csv`** | Fusion 360 user parameters table (comma-separated, 6-column format). |
@@ -74,11 +77,11 @@ Use this method if you want to calibrate your bridge Pressure Advance immediatel
 
 ## 🛠️ Tutorial 2: Custom Mode (Generating Your Own Model in Fusion 360)
 
-If you want to test longer spans (e.g., 20 mm or 40 mm), more bridges, or different pillar heights, we recommend editing the provided **`.f3d`** file directly, or generating a fresh model via script.
+If you want to test longer spans (e.g., 15 mm or 30 mm), more bridges, or different pillar heights, we recommend editing the provided **`.f3d`** file directly, or generating a fresh model via script.
 
 ### Option A: Edit the `.f3d` File (Recommended)
 1. Open `bridge_test_prototype.f3d` in **Autodesk Fusion 360**.
-2. Go to **Modify > Change Parameters** and adjust your desired dimensions (`bridge_length`, `beam_width`, `pillar_height`, etc.).
+2. Go to **Modify > Change Parameters** and adjust your desired dimensions (`bridge_length`, `beam_width`, `pillar_depth`, `pillar_height`, etc.).
 3. Right-click the root component in the left browser tree > **Save As Mesh** > select **3MF**.
 
 ### Option B: Generate from Scratch Using the Script & CSV
@@ -94,7 +97,10 @@ If you want to test longer spans (e.g., 20 mm or 40 mm), more bridges, or differ
 
 ### Important: Syncing Your Custom Model with OrcaSlicer
 1. **Import popups:** When dropping your custom `.3mf` into OrcaSlicer, answer **No** to the inches conversion prompt, and **Yes** to loading as a single object with multiple parts.
-2. **Set 0 walls on the bridges:** Go to the **Objects** tab in the left panel, select all `Bridge_X` parts, and set **Wall loops = `0`**, **Top shell layers = `0`**, and **Sparse infill density = `100%`** so each bridge prints as pure parallel lines without perimeters.
+2. **Configure `Bridge_X` objects for clean, anchored bridging:** Go to the **Objects** tab in the left panel, select all `Bridge_X` parts, and apply these settings:
+   * **Wall generator = `Classic`** (prevents Arachne from varying the number of bridge lines between steps).
+   * **Wall loops = `1`** (creates a single outer perimeter that anchors the bridge onto the `5 × 6 mm` pillars).
+   * **Top shell layers = `0`** (ensures the entire inner span is sliced as pure parallel bridge lines).
 3. **Update `start_z` and `bridge_count` in the plugin:** If you changed `base_thickness`, `pillar_height`, or `bridge_count` in Fusion 360, click **`Configure...`** on the plugin in OrcaSlicer and update `start_z` using this formula:
    $$\text{start\_z} = \text{base\_thickness} + \text{pillar\_height} + \text{layer\_height}$$
    *(For example, if you increased `pillar_height` to `4.0 mm` with a `0.2 mm` base and `0.2 mm` layer height, set `"start_z": 4.40`).*

@@ -1,9 +1,11 @@
 Name,Unit,Expression,Value,Comments,Favorite
 bridge_count,,6,6,Number of bridge test spans,true
-bridge_length,mm,10 mm,10.00,Unsupported span length between pillars,true
-beam_width,mm,2.4 mm,2.40,Width of each bridge (6 lines at 0.4 mm),true
-spacing,mm,6 mm,6.00,Pitch between consecutive bridges,true
-pillar_depth,mm,2 mm,2.00,Anchoring depth of support pillars,true
+bridge_length,mm,7 mm,7.00,Unsupported span length between pillars,true
+beam_width,mm,5.0 mm,5.00,Width of each bridge and pillar (gives 5 x 6 mm pillars),true
+spacing,mm,9 mm,9.00,Pitch between consecutive bridges (4 mm gap between pillars),true
+pillar_depth,mm,6.0 mm,6.00,Anchoring depth of support pillars (gives 5 x 6 mm pillars),true
 pillar_height,mm,2 mm,2.00,Starting clearance height under the first bridge,true
 bridge_thickness,mm,0.2 mm,0.20,Single-layer bridge thickness for Z-stepped PA,true
 base_thickness,mm,0.2 mm,0.20,Single-layer base footprint for bed adhesion,true
+
+
