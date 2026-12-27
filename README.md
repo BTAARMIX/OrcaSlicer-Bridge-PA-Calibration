@@ -1,4 +1,4 @@
-# OrcaSlicer Bridge Adaptive Pressure Advance Calibration (Adaptive Bed Mesh Compatible)
+# OrcaSlicer Bridge Adaptive Pressure Advance Calibration
 
 A parametric bridge calibration test and native **OrcaSlicer 2.5+** slicing pipeline plugin for **Klipper**, designed specifically to calibrate OrcaSlicer's **Adaptive Pressure Advance for bridges**.
 
@@ -9,9 +9,8 @@ Additionally, standard flat Pressure Advance tests in OrcaSlicer (*Lines* or *Pa
 
 This project solves both issues by using:
 1. **Dedicated Bridge PA Calibration:** Isolates bridging behavior across a range of Pressure Advance values so you can find the cleanest, sag-free bridge setting.
-2. **Adaptive Bed Mesh Compatibility:** A **single-layer continuous base footprint** (`54 × 19 mm`) that guarantees accurate Adaptive Bed Mesh probing.
-3. **Realistic Anchoring:** **Z-stepped bridge spans** (`+0.20 mm` per bridge) resting on top of sturdy `5 × 6 mm` support pillars.
-4. **Automated G-code Injection:** A **native OrcaSlicer Python plugin** that automatically injects `SET_PRESSURE_ADVANCE` commands at each bridge's exact Z height.
+2. **Realistic Anchoring:** **Z-stepped bridge spans** (`+0.20 mm` per bridge) resting on top of sturdy `5 × 6 mm` support pillars.
+3. **Automated G-code Injection:** A **native OrcaSlicer Python plugin** that automatically injects `SET_PRESSURE_ADVANCE` commands at each bridge's exact Z height.
 
 ---
 
